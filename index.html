@@ -39,15 +39,7 @@
         </section>
       </header>
 
-      <nav class="stepper" aria-label="Flow steps">
-        <button class="step active" data-phase="1">1. Welcome</button>
-        <button class="step" data-phase="2">2. Inventory</button>
-        <button class="step" data-phase="3">3. Matching</button>
-        <button class="step" data-phase="4">4. Cooking</button>
-        <button class="step" data-phase="5">5. Rewards</button>
-      </nav>
-
-      <section class="layout">
+      <section class="wizard">
         <article class="panel panel-main">
           <div class="panel-head">
             <div>
@@ -64,39 +56,6 @@
             <button class="primary" id="nextBtn">Next</button>
           </div>
         </article>
-
-        <aside class="sidebar">
-          <section class="panel">
-            <div class="panel-head compact">
-              <div>
-                <p class="kicker">Inventory</p>
-                <h3>Use-Me-First</h3>
-              </div>
-              <button class="ghost" id="scanBtn">Scan mode</button>
-            </div>
-            <ul class="inventory" id="inventoryList"></ul>
-          </section>
-
-          <section class="panel">
-            <div class="panel-head compact">
-              <div>
-                <p class="kicker">Co-cooking</p>
-                <h3>Active helpers</h3>
-              </div>
-            </div>
-            <div class="helpers" id="helperGrid"></div>
-          </section>
-
-          <section class="panel">
-            <div class="panel-head compact">
-              <div>
-                <p class="kicker">Safety first</p>
-                <h3>Live guidance</h3>
-              </div>
-            </div>
-            <p class="safety" id="safetyNote"></p>
-          </section>
-        </aside>
       </section>
     </main>
 

@@ -61,6 +61,11 @@ body {
   padding: 24px 0 40px;
 }
 
+.wizard {
+  display: flex;
+  justify-content: center;
+}
+
 .hero,
 .layout {
   display: grid;
@@ -186,6 +191,7 @@ h1 {
 
 .panel-main {
   min-height: 640px;
+  width: min(860px, 100%);
 }
 
 .panel-head {
@@ -347,6 +353,14 @@ h1 {
   list-style: none;
   padding: 0;
   margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.inventory-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
   display: grid;
   gap: 10px;
 }

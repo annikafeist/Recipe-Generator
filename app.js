@@ -87,6 +87,33 @@ const cookingSteps = [
   },
 ];
 
+const inventoryChecks = [
+  "Tap or scan the pantry items you already have.",
+  "Mark ingredients that are about to expire first.",
+  "Confirm the inventory so the AI can suggest a recipe.",
+];
+
+const matchingQuestions = [
+  {
+    title: "How hungry are you?",
+    helper: "Choose the meal size before recipes appear.",
+    options: ["Small", "Medium", "Large"],
+    valueKey: "hunger",
+  },
+  {
+    title: "How much time do we have?",
+    helper: "This keeps the recommendations realistic.",
+    options: ["10 min", "20 min", "30 min"],
+    valueKey: "time",
+  },
+  {
+    title: "Who is cooking?",
+    helper: "Pick one or more helpers for Co-Cooking mode.",
+    options: profiles.map((profile) => profile.name),
+    valueKey: "helpers",
+  },
+];
+
 const state = {
   phase: 1,
   selectedProfile: "lara",
@@ -96,6 +123,8 @@ const state = {
   activeRecipe: "bowl",
   cookingStep: 0,
   completedSteps: 2,
+  inventoryChecked: false,
+  matchingStep: 0,
 };
 
 const phaseTitle = document.getElementById("phaseTitle");
@@ -107,10 +136,6 @@ const phaseState = document.getElementById("phaseState");
 const profileState = document.getElementById("profileState");
 const heroStatus = document.getElementById("heroStatus");
 const uiMode = document.getElementById("uiMode");
-const inventoryList = document.getElementById("inventoryList");
-const helperGrid = document.getElementById("helperGrid");
-const safetyNote = document.getElementById("safetyNote");
-const scanBtn = document.getElementById("scanBtn");
 
 function activeProfile() {
   return profiles.find((profile) => profile.id === state.selectedProfile) ?? profiles[0];
@@ -118,38 +143,6 @@ function activeProfile() {
 
 function isChildContext() {
   return activeProfile().role === "Kid";
-}
-
-function renderInventory() {
-  inventoryList.innerHTML = inventory
-    .map(
-      (item) => `
-        <li class="inventory-item ${item.status}">
-          <div>
-            <span class="name">${item.name}</span>
-            <span class="meta">${item.amount} pieces · ${item.expires}</span>
-          </div>
-          <strong>${item.status === "expiring" ? "Use-Me-First" : "OK"}</strong>
-        </li>
-      `,
-    )
-    .join("");
-}
-
-function renderHelpers() {
-  helperGrid.innerHTML = profiles
-    .map(
-      (profile) => `
-        <button class="helper-badge ${state.activeHelpers.includes(profile.id) ? "active" : ""}" data-helper="${profile.id}">
-          <span>${profile.emoji}</span>
-          <div>
-            <strong>${profile.name}</strong>
-            <div class="meta">${profile.skill}</div>
-          </div>
-        </button>
-      `,
-    )
-    .join("");
 }
 
 function renderPhaseOne() {
@@ -188,35 +181,38 @@ function renderPhaseTwo() {
   phaseContent.innerHTML = `
     <section class="phase-block">
       <div class="phase-note">
-        The AI checks inventory before suggesting what to cook, with scan mode, quick-add voice input, and highlights for expiring food.
-      </div>
-      <div class="controls-grid">
-        <div class="control-group">
-          <strong>Scan mode</strong>
-          <p>Photo of a receipt or the fridge interior.</p>
-          <div class="chip-row">
-            <button class="chip active">Receipt scan</button>
-            <button class="chip">Fridge photo</button>
-          </div>
-        </div>
-        <div class="control-group">
-          <strong>Quick add</strong>
-          <p>Voice input like: "We still have three eggs."</p>
-          <div class="chip-row">
-            <button class="chip active">Voice</button>
-            <button class="chip">Typing</button>
-          </div>
-        </div>
+        Step 2: the AI checks inventory before suggesting what to cook.
       </div>
       <div class="card">
-        <strong>Trigger</strong>
-        <p>Press "What should we cook today?" once the pantry is up to date.</p>
+        <strong>Inventory check</strong>
+        <p>${inventoryChecks[state.inventoryChecked ? 2 : 0]}</p>
+        <ul class="inventory-list">
+          ${inventory
+            .map(
+              (item) => `
+                <li class="inventory-item ${item.status}">
+                  <div>
+                    <span class="name">${item.name}</span>
+                    <span class="meta">${item.amount} pieces · ${item.expires}</span>
+                  </div>
+                  <strong>${item.status === "expiring" ? "Use-Me-First" : "OK"}</strong>
+                </li>
+              `,
+            )
+            .join("")}
+        </ul>
+        <div class="chip-row">
+          <button class="chip active" data-inventory-action="scan">Scan mode</button>
+          <button class="chip" data-inventory-action="voice">Quick add voice</button>
+        </div>
       </div>
+      <div class="phase-note">Press Next only after the pantry feels complete.</div>
     </section>
   `;
 }
 
 function renderPhaseThree() {
+  const question = matchingQuestions[state.matchingStep] ?? matchingQuestions[0];
   const cards = recipes
     .map(
       (recipe) => `
@@ -240,27 +236,18 @@ function renderPhaseThree() {
   phaseContent.innerHTML = `
     <section class="phase-block">
       <div class="phase-note">
-        The AI asks about hunger, time, and appetite, then returns three recipe cards ranked by pantry fit and profile skill.
+        Step 3: the AI asks one matching question at a time.
       </div>
-      <div class="controls-grid">
-        <div class="control-group">
-          <strong>Hunger</strong>
-          <div class="chip-row" data-control="hunger">
-            <button class="chip ${state.hunger === "small" ? "active" : ""}" data-value="small">Small</button>
-            <button class="chip ${state.hunger === "medium" ? "active" : ""}" data-value="medium">Medium</button>
-            <button class="chip ${state.hunger === "large" ? "active" : ""}" data-value="large">Large</button>
-          </div>
-        </div>
-        <div class="control-group">
-          <strong>Time</strong>
-          <div class="chip-row" data-control="time">
-            <button class="chip ${state.time === "10 min" ? "active" : ""}" data-value="10 min">10 min</button>
-            <button class="chip ${state.time === "20 min" ? "active" : ""}" data-value="20 min">20 min</button>
-            <button class="chip ${state.time === "30 min" ? "active" : ""}" data-value="30 min">30 min</button>
-          </div>
+      <div class="card">
+        <strong>${question.title}</strong>
+        <p>${question.helper}</p>
+        <div class="chip-row">
+          ${question.options
+            .map((option) => `<button class="chip ${option === state[question.valueKey] ? "active" : ""}" data-question="${question.valueKey}" data-value="${option}">${option}</button>`)
+            .join("")}
         </div>
       </div>
-      <div class="recipe-grid">${cards}</div>
+      ${state.matchingStep >= matchingQuestions.length - 1 ? `<div class="recipe-grid">${cards}</div>` : ""}
     </section>
   `;
 }
@@ -278,53 +265,54 @@ function renderPhaseFour() {
         <p>${currentStep.prompt}</p>
         <p>${currentStep.detail}</p>
       </div>
-      <div class="card">
-        <strong>Task splitting</strong>
-        <p><strong>${profiles.find((entry) => entry.id === state.activeHelpers[0])?.name ?? "Papa"}:</strong> ${recipe.adultTask}</p>
-        <p><strong>Lara:</strong> ${recipe.kidTask}</p>
-      </div>
-      <div class="chip-row">
-        ${cookingSteps
-          .map(
-            (step, index) => `<span class="chip ${index === state.cookingStep ? "active" : ""}">${index + 1}. ${step.title}</span>`,
-          )
-          .join("")}
-      </div>
-      <div class="timeline">
-        ${[
-          { title: "Prepare", text: "Lay out ingredients and wash hands.", done: true },
-          { title: "Mini-game", text: "Color quiz, detective mission, or timer challenge.", done: state.completedSteps >= 2 },
-          { title: "Feedback", text: "Say 'Done!' or tap the badge button.", done: state.completedSteps >= 3 },
-        ]
-          .map(
-            (step, index) => `
-              <div class="timeline-step ${step.done ? "active" : ""}">
-                <span class="timeline-dot"></span>
-                <div>
-                  <strong>${step.title}</strong><br />
-                  <small>${step.text}</small>
-                </div>
-                <span>${index < state.completedSteps ? "Done" : "Open"}</span>
-              </div>
-            `,
-          )
-          .join("")}
-      </div>
-      <div class="challenge-grid">
-        ${challenges
-          .map(
-            (challenge) => `
-              <div class="challenge-card">
-                <div class="challenge-meta">
-                  <strong>${challenge.title}</strong>
-                  <span class="tag">${challenge.tag}</span>
-                </div>
-                <p>${challenge.text}</p>
-              </div>
-            `,
-          )
-          .join("")}
-      </div>
+      ${state.cookingStep === 0 ? `
+        <div class="card">
+          <strong>Who is cooking?</strong>
+          <p>Select the helpers who will cook right now.</p>
+          <div class="profile-grid">${profiles
+            .map(
+              (profile) => `
+                <button class="profile-card ${state.activeHelpers.includes(profile.id) ? "active" : ""}" data-helper="${profile.id}">
+                  <div class="profile-avatar" style="background:${profile.color}33">${profile.emoji}</div>
+                  <div class="profile-meta">
+                    <div>
+                      <strong>${profile.name}</strong>
+                      <div class="meta">${profile.skill}</div>
+                    </div>
+                  </div>
+                </button>
+              `,
+            )
+            .join("")}</div>
+        </div>
+      ` : ""}
+      ${state.cookingStep === 1 ? `
+        <div class="card">
+          <strong>Ingredients</strong>
+          <p>Only the ingredients for the chosen recipe are shown now.</p>
+          <div class="chip-row">${recipe.ingredients.map((ingredient) => `<span class="chip active">${ingredient}</span>`).join("")}</div>
+        </div>
+      ` : ""}
+      ${state.cookingStep === 2 ? `
+        <div class="card">
+          <strong>First action</strong>
+          <p><strong>${profiles.find((entry) => entry.id === state.activeHelpers[0])?.name ?? "Papa"}:</strong> ${recipe.adultTask}</p>
+          <p><strong>Lara:</strong> ${recipe.kidTask}</p>
+        </div>
+      ` : ""}
+      ${state.cookingStep === 3 ? `
+        <div class="card">
+          <strong>Mini-game checkpoint</strong>
+          <p>Pick one small challenge to unlock the next step.</p>
+          <div class="challenge-grid">${challenges.map((challenge) => `<div class="challenge-card"><div class="challenge-meta"><strong>${challenge.title}</strong><span class="tag">${challenge.tag}</span></div><p>${challenge.text}</p></div>`).join("")}</div>
+        </div>
+      ` : ""}
+      ${state.cookingStep === 4 ? `
+        <div class="card">
+          <strong>Done!</strong>
+          <p>The AI confirms the step is complete and is ready for the reward screen.</p>
+        </div>
+      ` : ""}
     </section>
   `;
 }
@@ -371,9 +359,6 @@ function renderPhase() {
   phaseState.textContent = `Phase ${state.phase}`;
   profileState.textContent = `${profile.name} · ${profile.role}`;
   uiMode.textContent = isChildContext() ? "Child friendly" : "Admin UI";
-  safetyNote.textContent = isChildContext()
-    ? "Safety first: ask an adult before pouring hot water or moving the pan."
-    : "Safety first: critical steps can be delegated to adult helpers.";
 
   heroStatus.textContent =
     state.phase === 1
@@ -403,12 +388,18 @@ function renderPhase() {
     renderPhaseFive();
   }
 
-  document.querySelectorAll(".step").forEach((button) => {
-    button.classList.toggle("active", Number(button.dataset.phase) === state.phase);
-  });
+  if (state.phase === 3 && state.matchingStep >= matchingQuestions.length) {
+    state.matchingStep = matchingQuestions.length - 1;
+  }
 
   backBtn.disabled = state.phase === 1;
-  nextBtn.textContent = state.phase === 5 ? "Back to profile" : "Next";
+  if (state.phase === 3 && state.matchingStep < matchingQuestions.length - 1) {
+    nextBtn.textContent = "Next question";
+  } else if (state.phase === 5) {
+    nextBtn.textContent = "Back to profile";
+  } else {
+    nextBtn.textContent = "Next";
+  }
 }
 
 function bindEvents() {
@@ -420,17 +411,6 @@ function bindEvents() {
       return;
     }
 
-    const helperBadge = event.target.closest("[data-helper]");
-    if (helperBadge) {
-      const helperId = helperBadge.dataset.helper;
-      state.activeHelpers = state.activeHelpers.includes(helperId)
-        ? state.activeHelpers.filter((entry) => entry !== helperId)
-        : [...state.activeHelpers, helperId];
-      renderHelpers();
-      renderPhase();
-      return;
-    }
-
     const recipeCard = event.target.closest("[data-recipe]");
     if (recipeCard) {
       state.activeRecipe = recipeCard.dataset.recipe;
@@ -438,27 +418,47 @@ function bindEvents() {
       return;
     }
 
-    const chip = event.target.closest("[data-value]");
-    if (chip) {
-      const control = chip.parentElement.dataset.control;
-      if (control === "hunger") {
-        state.hunger = chip.dataset.value;
-      }
-      if (control === "time") {
-        state.time = chip.dataset.value;
-      }
+    const helperBadge = event.target.closest("[data-helper]");
+    if (helperBadge) {
+      const helperId = helperBadge.dataset.helper;
+      state.activeHelpers = state.activeHelpers.includes(helperId)
+        ? state.activeHelpers.filter((entry) => entry !== helperId)
+        : [...state.activeHelpers, helperId];
       renderPhase();
       return;
     }
 
-    const step = event.target.closest(".step");
-    if (step) {
-      state.phase = Number(step.dataset.phase);
+    const choice = event.target.closest("[data-question]");
+    if (choice) {
+      const key = choice.dataset.question;
+      const value = choice.dataset.value;
+      if (key === "hunger") {
+        state.hunger = value;
+      } else if (key === "time") {
+        state.time = value;
+      } else if (key === "helpers") {
+        state.activeHelpers = profiles.filter((profile) => value.includes(profile.name)).map((profile) => profile.id);
+      }
+      state.matchingStep = Math.min(state.matchingStep + 1, matchingQuestions.length - 1);
       renderPhase();
+      return;
+    }
+
+    const inventoryAction = event.target.closest("[data-inventory-action]");
+    if (inventoryAction) {
+      state.inventoryChecked = true;
+      renderPhase();
+      return;
     }
   });
 
   nextBtn.addEventListener("click", () => {
+    if (state.phase === 3 && state.matchingStep < matchingQuestions.length - 1) {
+      state.matchingStep += 1;
+      renderPhase();
+      return;
+    }
+
     if (state.phase === 4 && state.cookingStep < cookingSteps.length - 1) {
       state.cookingStep += 1;
       renderPhase();
@@ -471,12 +471,21 @@ function bindEvents() {
     }
     if (state.phase === 4) {
       state.cookingStep = 0;
+      state.matchingStep = 0;
     }
-    renderHelpers();
+    if (state.phase === 3) {
+      state.matchingStep = 0;
+    }
     renderPhase();
   });
 
   backBtn.addEventListener("click", () => {
+    if (state.phase === 3 && state.matchingStep > 0) {
+      state.matchingStep -= 1;
+      renderPhase();
+      return;
+    }
+
     if (state.phase === 4 && state.cookingStep > 0) {
       state.cookingStep -= 1;
       renderPhase();
@@ -488,20 +497,15 @@ function bindEvents() {
       if (state.phase !== 4) {
         state.cookingStep = 0;
       }
+      if (state.phase !== 3) {
+        state.matchingStep = 0;
+      }
       renderPhase();
     }
-  });
-
-  scanBtn.addEventListener("click", () => {
-    state.phase = 2;
-    state.cookingStep = 0;
-    renderPhase();
   });
 }
 
 function init() {
-  renderInventory();
-  renderHelpers();
   bindEvents();
   renderPhase();
 }
