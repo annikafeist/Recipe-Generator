@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChefFamily AI</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+
+    <main class="app">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">ChefFamily AI</p>
+          <h1>A kitchen AI helper for families.</h1>
+          <p class="hero-copy">
+            This prototype turns your five-phase user flow into an interactive JavaScript demo:
+            profile selection, inventory checks, recipe matching, guided cooking, and rewards.
+          </p>
+        </div>
+        <section class="hero-card">
+          <div class="brand-row">
+            <span class="dot"></span>
+            <strong>ChefFamily AI</strong>
+          </div>
+          <p id="heroStatus">Ready for a cooking adventure.</p>
+          <div class="hero-stats">
+            <div>
+              <strong id="profileState">No profile</strong>
+              <span>Active profile</span>
+            </div>
+            <div>
+              <strong id="phaseState">Phase 1</strong>
+              <span>Flow state</span>
+            </div>
+          </div>
+        </section>
+      </header>
+
+      <nav class="stepper" aria-label="Flow steps">
+        <button class="step active" data-phase="1">1. Welcome</button>
+        <button class="step" data-phase="2">2. Inventory</button>
+        <button class="step" data-phase="3">3. Matching</button>
+        <button class="step" data-phase="4">4. Cooking</button>
+        <button class="step" data-phase="5">5. Rewards</button>
+      </nav>
+
+      <section class="layout">
+        <article class="panel panel-main">
+          <div class="panel-head">
+            <div>
+              <p class="kicker" id="phaseKicker">Phase 1</p>
+              <h2 id="phaseTitle">Welcome & Profile</h2>
+            </div>
+            <span class="pill" id="uiMode">Child friendly</span>
+          </div>
+
+          <div id="phaseContent"></div>
+
+          <div class="panel-actions">
+            <button class="secondary" id="backBtn">Back</button>
+            <button class="primary" id="nextBtn">Next</button>
+          </div>
+        </article>
+
+        <aside class="sidebar">
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <p class="kicker">Inventory</p>
+                <h3>Use-Me-First</h3>
+              </div>
+              <button class="ghost" id="scanBtn">Scan mode</button>
+            </div>
+            <ul class="inventory" id="inventoryList"></ul>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <p class="kicker">Co-cooking</p>
+                <h3>Active helpers</h3>
+              </div>
+            </div>
+            <div class="helpers" id="helperGrid"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <p class="kicker">Safety first</p>
+                <h3>Live guidance</h3>
+              </div>
+            </div>
+            <p class="safety" id="safetyNote"></p>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
