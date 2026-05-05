@@ -1,513 +1,648 @@
+// ============================================
+// ChefFamily AI - Conversational Cooking Assistant
+// ============================================
+
+// Data Layer
 const profiles = [
-  { id: "papa", name: "Papa", age: 38, role: "Adult", emoji: "👨", skill: "Quick slicing and cooking", color: "#70d6ff", mode: "Functional" },
-  { id: "mama", name: "Mama", age: 36, role: "Adult", emoji: "👩", skill: "Planning and seasoning", color: "#ffb703", mode: "Efficient" },
-  { id: "lara", name: "Lara", age: 6, role: "Kid", emoji: "🧒", skill: "Finding, washing, mixing", color: "#5ef0a1", mode: "Playful" },
-  { id: "ben", name: "Ben", age: 10, role: "Kid", emoji: "👦", skill: "Weighing, stirring, quiz mode", color: "#ff6b6b", mode: "Adventure" },
+  { 
+    id: 1, 
+    name: 'Papa', 
+    age: 42, 
+    emoji: '👨', 
+    role: 'adult', 
+    color: '#6366f1',
+    preferences: [],
+    spiceLevel: 'medium',
+    mealType: 'dinner'
+  },
+  { 
+    id: 2, 
+    name: 'Mama', 
+    age: 40, 
+    emoji: '👩', 
+    role: 'adult', 
+    color: '#ec4899',
+    preferences: [],
+    spiceLevel: 'medium',
+    mealType: 'dinner'
+  },
+  { 
+    id: 3, 
+    name: 'Lara', 
+    age: 8, 
+    emoji: '👧', 
+    role: 'child', 
+    color: '#f97316',
+    preferences: [],
+    spiceLevel: 'mild',
+    mealType: 'dinner'
+  },
+  { 
+    id: 4, 
+    name: 'Ben', 
+    age: 6, 
+    emoji: '👦', 
+    role: 'child', 
+    color: '#06b6d4',
+    preferences: [],
+    spiceLevel: 'mild',
+    mealType: 'dinner'
+  },
+];
+
+// Dietary preferences and eating habits
+const dietaryOptions = [
+  { id: 'vegetarian', label: '🥗 Vegetarian', icon: '🥗' },
+  { id: 'vegan', label: '🌱 Vegan', icon: '🌱' },
+  { id: 'glutenfree', label: '🌾 Gluten-free', icon: '🌾' },
+  { id: 'dairyfree', label: '🥛 Dairy-free', icon: '🥛' },
+  { id: 'nutfree', label: '🥜 Nut-free', icon: '🥜' },
+];
+
+const spiceLevels = [
+  { id: 'mild', label: '🟢 Mild', icon: '🟢' },
+  { id: 'medium', label: '🟡 Medium', icon: '🟡' },
+  { id: 'spicy', label: '🔴 Spicy', icon: '🔴' },
+];
+
+const mealTypes = [
+  { id: 'breakfast', label: '🌅 Breakfast', icon: '🌅' },
+  { id: 'lunch', label: '🍽️ Lunch', icon: '🍽️' },
+  { id: 'dinner', label: '🌙 Dinner', icon: '🌙' },
+  { id: 'snack', label: '🍿 Snack', icon: '🍿' },
 ];
 
 const inventory = [
-  { name: "Tomatoes", amount: 4, expires: "tomorrow", status: "expiring" },
-  { name: "Eggs", amount: 3, expires: "in 4 days", status: "fresh" },
-  { name: "Onions", amount: 2, expires: "in 5 days", status: "fresh" },
-  { name: "Broccoli", amount: 1, expires: "today", status: "expiring" },
-  { name: "Pasta", amount: 1, expires: "in 2 months", status: "fresh" },
-  { name: "Yogurt", amount: 2, expires: "soon", status: "expiring" },
+  { id: 1, name: 'Pasta', expiring: false, category: 'pantry' },
+  { id: 2, name: 'Eggs', expiring: true, category: 'fridge' },
+  { id: 3, name: 'Broccoli', expiring: true, category: 'fridge' },
+  { id: 4, name: 'Tomatoes', expiring: false, category: 'pantry' },
+  { id: 5, name: 'Cheese', expiring: true, category: 'fridge' },
+  { id: 6, name: 'Rice', expiring: false, category: 'pantry' },
 ];
 
 const recipes = [
   {
-    id: "bowl",
-    title: "Rainbow Pasta Bowl",
-    time: "20 min",
-    hunger: "medium",
-    level: "family friendly",
-    score: 96,
-    ingredients: ["Pasta", "Tomatoes", "Broccoli", "Eggs"],
-    note: "Uses broccoli and tomatoes first.",
-    kidTask: "Wash the tomatoes and sort the colorful ingredients.",
-    adultTask: "Cook the pasta and mix the sauce safely.",
+    id: 1,
+    name: 'Rainbow Pasta Bowl',
+    time: 15,
+    difficulty: 'easy',
+    ingredients: ['Pasta', 'Tomatoes', 'Cheese'],
+    steps: ['Boil water', 'Cook pasta', 'Add tomato sauce', 'Top with cheese'],
   },
   {
-    id: "omelette",
-    title: "Turbo Omelette",
-    time: "10 min",
-    hunger: "small",
-    level: "easy",
-    score: 88,
-    ingredients: ["Eggs", "Yogurt", "Onions"],
-    note: "Good for a quick family dinner.",
-    kidTask: "Crack the eggs with the rhythm helper.",
-    adultTask: "Handle the pan and heat safely.",
+    id: 2,
+    name: 'Turbo Omelette',
+    time: 10,
+    difficulty: 'easy',
+    ingredients: ['Eggs', 'Cheese'],
+    steps: ['Whisk eggs', 'Heat pan', 'Pour eggs', 'Add cheese', 'Fold and serve'],
   },
   {
-    id: "adventure",
-    title: "Broccoli Adventure Curry",
-    time: "30 min",
-    hunger: "large",
-    level: "adventure",
-    score: 91,
-    ingredients: ["Broccoli", "Tomatoes", "Onions"],
-    note: "A bigger family project with mini-game checkpoints.",
-    kidTask: "Find 3 green broccoli trees and unlock the quiz.",
-    adultTask: "Steam, season, and check the texture.",
+    id: 3,
+    name: 'Broccoli Curry',
+    time: 20,
+    difficulty: 'medium',
+    ingredients: ['Broccoli', 'Rice'],
+    steps: ['Cook rice', 'Chop broccoli', 'Sauté broccoli', 'Add curry spices', 'Combine and serve'],
   },
 ];
 
-const challenges = [
-  { title: "Color quiz", text: "What color is a ripe tomato?", tag: "Touch" },
-  { title: "Detective mission", text: "Find 3 red peppers in the kitchen.", tag: "Voice" },
-  { title: "Timer challenge", text: "Set the table before the blue bar fills.", tag: "Mixed" },
-];
-
-const cookingSteps = [
-  {
-    title: "Who is cooking?",
-    prompt: "First, the AI asks who is helping right now.",
-    detail: "Pick one or more helpers for Co-Cooking mode.",
-  },
-  {
-    title: "Ingredients check",
-    prompt: "Next, the AI shows only the ingredients for this recipe.",
-    detail: "Confirm that the key items are on the counter.",
-  },
-  {
-    title: "First action",
-    prompt: "Now the AI gives the first hands-on step.",
-    detail: "Adults handle hot or sharp tasks, kids get safe missions.",
-  },
-  {
-    title: "Mini-game checkpoint",
-    prompt: "A small game unlocks the next step.",
-    detail: "Use voice or touch to continue when the mission is done.",
-  },
-  {
-    title: "Done!",
-    prompt: "The AI confirms the step is complete and moves to the final reward screen.",
-    detail: "This is the last guided cooking prompt before the finish.",
-  },
-];
-
-const inventoryChecks = [
-  "Tap or scan the pantry items you already have.",
-  "Mark ingredients that are about to expire first.",
-  "Confirm the inventory so the AI can suggest a recipe.",
-];
-
-const matchingQuestions = [
-  {
-    title: "How hungry are you?",
-    helper: "Choose the meal size before recipes appear.",
-    options: ["Small", "Medium", "Large"],
-    valueKey: "hunger",
-  },
-  {
-    title: "How much time do we have?",
-    helper: "This keeps the recommendations realistic.",
-    options: ["10 min", "20 min", "30 min"],
-    valueKey: "time",
-  },
-  {
-    title: "Who is cooking?",
-    helper: "Pick one or more helpers for Co-Cooking mode.",
-    options: profiles.map((profile) => profile.name),
-    valueKey: "helpers",
-  },
-];
-
+// Global State
 const state = {
-  phase: 1,
-  selectedProfile: "lara",
-  activeHelpers: ["papa", "lara"],
-  hunger: "medium",
-  time: "20 min",
-  activeRecipe: "bowl",
+  phase: 'welcome', // welcome, profile-select, preferences, listening, complete
+  selectedProfile: null,
+  conversation: [],
+  inventoryKnown: false,
+  preferredIngredients: [],
+  selectedRecipe: null,
   cookingStep: 0,
-  completedSteps: 2,
-  inventoryChecked: false,
-  matchingStep: 0,
+  xp: 0,
 };
 
-const phaseTitle = document.getElementById("phaseTitle");
-const phaseKicker = document.getElementById("phaseKicker");
-const phaseContent = document.getElementById("phaseContent");
-const nextBtn = document.getElementById("nextBtn");
-const backBtn = document.getElementById("backBtn");
-const phaseState = document.getElementById("phaseState");
-const profileState = document.getElementById("profileState");
-const heroStatus = document.getElementById("heroStatus");
-const uiMode = document.getElementById("uiMode");
+// ============================================
+// Speech Recognition & Synthesis
+// ============================================
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const recognition = new SpeechRecognition();
+recognition.continuous = false;
+recognition.interimResults = false;
+recognition.lang = 'en-US';
 
-function activeProfile() {
-  return profiles.find((profile) => profile.id === state.selectedProfile) ?? profiles[0];
+const synth = window.speechSynthesis;
+
+function speak(text, callback) {
+  if (synth.speaking) synth.cancel();
+  
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 1;
+  utterance.pitch = 1;
+  
+  // Adjust voice based on profile role
+  if (state.selectedProfile && state.selectedProfile.role === 'child') {
+    utterance.pitch = 1.3;
+  }
+  
+  utterance.onend = callback || (() => {});
+  synth.speak(utterance);
 }
 
-function isChildContext() {
-  return activeProfile().role === "Kid";
-}
-
-function renderPhaseOne() {
-  const cards = profiles
-    .map(
-      (profile) => `
-        <button class="profile-card ${state.selectedProfile === profile.id ? "active" : ""}" data-profile="${profile.id}">
-          <div class="profile-avatar" style="background:${profile.color}33">${profile.emoji}</div>
-          <div class="profile-meta">
-            <div>
-              <strong>${profile.name}</strong>
-              <div class="meta">${profile.role} · ${profile.age} years</div>
-            </div>
-            <span>${profile.mode}</span>
-          </div>
-        </button>
-      `,
-    )
-    .join("");
-
-  phaseContent.innerHTML = `
-    <section class="phase-block">
-      <div class="phase-note">
-        Splash screen, Netflix-style profile selection, and contextual UI changes based on age.
-      </div>
-      <div class="profile-grid">${cards}</div>
-      <div class="card">
-        <strong>Active UI perspective</strong>
-        <p>${isChildContext() ? "Larger text, simpler language, and playful visuals." : "Faster navigation, denser information, and direct controls."}</p>
-      </div>
-    </section>
-  `;
-}
-
-function renderPhaseTwo() {
-  phaseContent.innerHTML = `
-    <section class="phase-block">
-      <div class="phase-note">
-        Step 2: the AI checks inventory before suggesting what to cook.
-      </div>
-      <div class="card">
-        <strong>Inventory check</strong>
-        <p>${inventoryChecks[state.inventoryChecked ? 2 : 0]}</p>
-        <ul class="inventory-list">
-          ${inventory
-            .map(
-              (item) => `
-                <li class="inventory-item ${item.status}">
-                  <div>
-                    <span class="name">${item.name}</span>
-                    <span class="meta">${item.amount} pieces · ${item.expires}</span>
-                  </div>
-                  <strong>${item.status === "expiring" ? "Use-Me-First" : "OK"}</strong>
-                </li>
-              `,
-            )
-            .join("")}
-        </ul>
-        <div class="chip-row">
-          <button class="chip active" data-inventory-action="scan">Scan mode</button>
-          <button class="chip" data-inventory-action="voice">Quick add voice</button>
-        </div>
-      </div>
-      <div class="phase-note">Press Next only after the pantry feels complete.</div>
-    </section>
-  `;
-}
-
-function renderPhaseThree() {
-  const question = matchingQuestions[state.matchingStep] ?? matchingQuestions[0];
-  const cards = recipes
-    .map(
-      (recipe) => `
-        <button class="recipe-card ${state.activeRecipe === recipe.id ? "active" : ""}" data-recipe="${recipe.id}">
-          <div class="recipe-meta">
-            <div>
-              <strong>${recipe.title}</strong>
-              <div class="meta">${recipe.time} · ${recipe.level}</div>
-            </div>
-            <span class="score">${recipe.score}% match</span>
-          </div>
-          <p>${recipe.note}</p>
-          <div class="chip-row">
-            ${recipe.ingredients.map((ingredient) => `<span class="chip active">${ingredient}</span>`).join("")}
-          </div>
-        </button>
-      `,
-    )
-    .join("");
-
-  phaseContent.innerHTML = `
-    <section class="phase-block">
-      <div class="phase-note">
-        Step 3: the AI asks one matching question at a time.
-      </div>
-      <div class="card">
-        <strong>${question.title}</strong>
-        <p>${question.helper}</p>
-        <div class="chip-row">
-          ${question.options
-            .map((option) => `<button class="chip ${option === state[question.valueKey] ? "active" : ""}" data-question="${question.valueKey}" data-value="${option}">${option}</button>`)
-            .join("")}
-        </div>
-      </div>
-      ${state.matchingStep >= matchingQuestions.length - 1 ? `<div class="recipe-grid">${cards}</div>` : ""}
-    </section>
-  `;
-}
-
-function renderPhaseFour() {
-  const recipe = recipes.find((entry) => entry.id === state.activeRecipe) ?? recipes[0];
-  const currentStep = cookingSteps[state.cookingStep] ?? cookingSteps[0];
-  phaseContent.innerHTML = `
-    <section class="phase-block">
-      <div class="phase-note">
-        The AI now guides the cooking flow one step at a time so it never asks for everything at once.
-      </div>
-      <div class="card">
-        <strong>${currentStep.title}</strong>
-        <p>${currentStep.prompt}</p>
-        <p>${currentStep.detail}</p>
-      </div>
-      ${state.cookingStep === 0 ? `
-        <div class="card">
-          <strong>Who is cooking?</strong>
-          <p>Select the helpers who will cook right now.</p>
-          <div class="profile-grid">${profiles
-            .map(
-              (profile) => `
-                <button class="profile-card ${state.activeHelpers.includes(profile.id) ? "active" : ""}" data-helper="${profile.id}">
-                  <div class="profile-avatar" style="background:${profile.color}33">${profile.emoji}</div>
-                  <div class="profile-meta">
-                    <div>
-                      <strong>${profile.name}</strong>
-                      <div class="meta">${profile.skill}</div>
-                    </div>
-                  </div>
-                </button>
-              `,
-            )
-            .join("")}</div>
-        </div>
-      ` : ""}
-      ${state.cookingStep === 1 ? `
-        <div class="card">
-          <strong>Ingredients</strong>
-          <p>Only the ingredients for the chosen recipe are shown now.</p>
-          <div class="chip-row">${recipe.ingredients.map((ingredient) => `<span class="chip active">${ingredient}</span>`).join("")}</div>
-        </div>
-      ` : ""}
-      ${state.cookingStep === 2 ? `
-        <div class="card">
-          <strong>First action</strong>
-          <p><strong>${profiles.find((entry) => entry.id === state.activeHelpers[0])?.name ?? "Papa"}:</strong> ${recipe.adultTask}</p>
-          <p><strong>Lara:</strong> ${recipe.kidTask}</p>
-        </div>
-      ` : ""}
-      ${state.cookingStep === 3 ? `
-        <div class="card">
-          <strong>Mini-game checkpoint</strong>
-          <p>Pick one small challenge to unlock the next step.</p>
-          <div class="challenge-grid">${challenges.map((challenge) => `<div class="challenge-card"><div class="challenge-meta"><strong>${challenge.title}</strong><span class="tag">${challenge.tag}</span></div><p>${challenge.text}</p></div>`).join("")}</div>
-        </div>
-      ` : ""}
-      ${state.cookingStep === 4 ? `
-        <div class="card">
-          <strong>Done!</strong>
-          <p>The AI confirms the step is complete and is ready for the reward screen.</p>
-        </div>
-      ` : ""}
-    </section>
-  `;
-}
-
-function renderPhaseFive() {
-  phaseContent.innerHTML = `
-    <section class="phase-block final-card">
-      <div>
-        <div class="phase-note">
-          Final scene: save a meal photo, award XP, update inventory, and collect emoji feedback.
-        </div>
-        <div class="photo-slot">
-          <div>
-            <h3>Meal photo</h3>
-            <p>A shared picture of the meal is stored in the app.</p>
-          </div>
-        </div>
-      </div>
-      <div class="xp-banner">
-        <strong>Rewards</strong>
-        <p>Lara levels up from veggie apprentice to sauce master. Parents get efficiency bonuses for safe co-cooking.</p>
-        <div class="chip-row">
-          <span class="chip active">+10 cooking points</span>
-          <span class="chip active">Badge: Broccoli Pro</span>
-          <span class="chip active">Inventory updated</span>
-        </div>
-      </div>
-    </section>
-  `;
-}
-
-function renderPhase() {
-  const profile = activeProfile();
-  const titles = {
-    1: ["Welcome & Profile", "The Netflix moment"],
-    2: ["Inventory & Status Check", "What is already there?"],
-    3: ["Recipe Matching", "AI generation"],
-    4: ["Guided Cooking", "Gamified core loop"],
-    5: ["Completion & Rewards", "Meal ready"],
-  };
-
-  phaseKicker.textContent = `Phase ${state.phase}`;
-  phaseTitle.textContent = titles[state.phase][0];
-  phaseState.textContent = `Phase ${state.phase}`;
-  profileState.textContent = `${profile.name} · ${profile.role}`;
-  uiMode.textContent = isChildContext() ? "Child friendly" : "Admin UI";
-
-  heroStatus.textContent =
-    state.phase === 1
-      ? profile.role === "Kid"
-        ? `Hi ${profile.name}! Ready for a cooking adventure?`
-        : `${profile.name} is ready for the setup flow.`
-      : state.phase === 2
-        ? "Inventory scan in progress."
-        : state.phase === 3
-          ? "Matching recipes with hunger, time, and helpers."
-          : state.phase === 4
-            ? "Voice and touch guide the recipe steps."
-            : "Reward moment: photo, XP, and feedback are ready.";
-
-  if (state.phase === 1) {
-    renderPhaseOne();
-  } else if (state.phase === 2) {
-    renderPhaseTwo();
-  } else if (state.phase === 3) {
-    renderPhaseThree();
-  } else if (state.phase === 4) {
-    if (state.cookingStep >= cookingSteps.length) {
-      state.cookingStep = cookingSteps.length - 1;
+function listenForInput(callback) {
+  const micBtn = document.getElementById('micBtn');
+  if (micBtn) micBtn.classList.add('listening');
+  
+  recognition.onresult = (event) => {
+    let transcript = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
     }
-    renderPhaseFour();
-  } else {
-    renderPhaseFive();
-  }
+    callback(transcript.trim().toLowerCase());
+  };
+  
+  recognition.onerror = (event) => {
+    console.error('Speech recognition error:', event.error);
+    callback('');
+  };
+  
+  recognition.onend = () => {
+    if (micBtn) micBtn.classList.remove('listening');
+  };
+  
+  recognition.start();
+}
 
-  if (state.phase === 3 && state.matchingStep >= matchingQuestions.length) {
-    state.matchingStep = matchingQuestions.length - 1;
-  }
+// ============================================
+// AI Conversation Engine (Mock)
+// ============================================
 
-  backBtn.disabled = state.phase === 1;
-  if (state.phase === 3 && state.matchingStep < matchingQuestions.length - 1) {
-    nextBtn.textContent = "Next question";
-  } else if (state.phase === 5) {
-    nextBtn.textContent = "Back to profile";
-  } else {
-    nextBtn.textContent = "Next";
+function generateAIResponse(userInput, context = {}) {
+  const profile = state.selectedProfile;
+  const tone = profile.role === 'child' ? 'playful' : 'helpful';
+  const prefsText = profile.preferences.length > 0 ? `your ${profile.preferences.join('/')} needs` : 'your dietary needs';
+  
+  // Detect intent from user input
+  const lowerInput = userInput.toLowerCase();
+  
+  // Welcome/greeting responses
+  if (lowerInput.includes('hi') || lowerInput.includes('hello') || state.phase === 'welcome') {
+    const greeting = profile.role === 'child' 
+      ? `Hey ${profile.name}! 👋 Ready to make something delicious today?`
+      : `Hello ${profile.name}. Let's find something tasty to cook today. What sounds good?`;
+    return greeting;
+  }
+  
+  // Inventory-related
+  if (lowerInput.includes('what') && (lowerInput.includes('have') || lowerInput.includes('ingredient'))) {
+    const expiringItems = inventory.filter(i => i.expiring).map(i => i.name).join(', ');
+    const response = profile.role === 'child'
+      ? `You have ${expiringItems} that need to be used soon! What else can you find?`
+      : `You have ${expiringItems} that should be used soon. Any other ingredients available?`;
+    return response;
+  }
+  
+  // Recipe suggestion
+  if (lowerInput.includes('recipe') || lowerInput.includes('cook') || lowerInput.includes('hungry')) {
+    const suggestedRecipe = recipes[Math.floor(Math.random() * recipes.length)];
+    const prefNote = profile.preferences.length > 0 ? ` respecting your preferences` : '';
+    const response = profile.role === 'child'
+      ? `Ooh! How about we make ${suggestedRecipe.name}${prefNote}? It takes about ${suggestedRecipe.time} minutes and is super fun! 🎉`
+      : `I'd recommend ${suggestedRecipe.name}${prefNote}. It takes ${suggestedRecipe.time} minutes and matches your ${profile.spiceLevel} spice preference.`;
+    return response;
+  }
+  
+  // Time-based
+  if (lowerInput.includes('time') || lowerInput.includes('quick') || lowerInput.includes('fast')) {
+    const quickRecipes = recipes.filter(r => r.time <= 15);
+    const recipe = quickRecipes[0];
+    return profile.role === 'child'
+      ? `Quick choice! ${recipe.name} is ready in ${recipe.time} minutes. Shall we start?`
+      : `For quick cooking, I suggest ${recipe.name} (${recipe.time} minutes).`;
+  }
+  
+  // Preference/like responses
+  if (lowerInput.includes('like') || lowerInput.includes('prefer')) {
+    const response = profile.role === 'child'
+      ? `Nice taste! Let me remember that. Any other favorites?`
+      : `Got it. I'll keep that in mind for recommendations.`;
+    return response;
+  }
+  
+  // Start cooking
+  if (lowerInput.includes('start') || lowerInput.includes('let') || lowerInput.includes('go')) {
+    const recipe = state.selectedRecipe || recipes[0];
+    return profile.role === 'child'
+      ? `Awesome! Let's make ${recipe.name}! First step: ${recipe.steps[0]} Let me know when you're ready!`
+      : `Perfect. Let's begin with ${recipe.name}. Step 1: ${recipe.steps[0]}`;
+  }
+  
+  // Next step in cooking
+  if (lowerInput.includes('next') || lowerInput.includes('done') || lowerInput.includes('finished')) {
+    const recipe = state.selectedRecipe || recipes[0];
+    if (state.cookingStep < recipe.steps.length - 1) {
+      state.cookingStep++;
+      return profile.role === 'child'
+        ? `Great job! Now: ${recipe.steps[state.cookingStep]} 👍`
+        : `Excellent. Step ${state.cookingStep + 1}: ${recipe.steps[state.cookingStep]}`;
+    } else {
+      state.xp += 50;
+      return profile.role === 'child'
+        ? `🎉 You did it! You've earned 50 XP! Want to make something else?`
+        : `Congratulations! You've earned 50 XP. Another recipe?`;
+    }
+  }
+  
+  // Help/confused
+  if (lowerInput.includes('help') || lowerInput.includes('what') || lowerInput.includes('how')) {
+    return profile.role === 'child'
+      ? `I can help you find recipes, guide you through cooking, and make it fun! Just tell me what you want.`
+      : `I can help you find recipes based on time and ingredients, guide you through steps, and track your XP.`;
+  }
+  
+  // Default fallback
+  const fallbacks = [
+    profile.role === 'child' 
+      ? `That sounds cool! Can you tell me more?` 
+      : `Understood. Can you provide more details?`,
+    profile.role === 'child'
+      ? `Hmm, tell me something about cooking or your ingredients!`
+      : `I didn't quite catch that. Try asking about recipes or ingredients.`,
+  ];
+  
+  return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+}
+
+// ============================================
+// UI Rendering
+// ============================================
+
+function renderPhaseContent() {
+  const phaseContent = document.getElementById('phaseContent');
+  
+  if (!phaseContent) return;
+  
+  if (state.phase === 'welcome') {
+    renderWelcome(phaseContent);
+  } else if (state.phase === 'profile-select') {
+    renderProfileSelect(phaseContent);
+  } else if (state.phase === 'preferences') {
+    renderPreferences(phaseContent);
+  } else if (state.phase === 'listening') {
+    renderConversation(phaseContent);
+  } else if (state.phase === 'complete') {
+    renderComplete(phaseContent);
   }
 }
+
+function renderWelcome(container) {
+  container.innerHTML = `
+    <div class="phase-block">
+      <h3>Welcome to ChefFamily AI</h3>
+      <p>Your personal AI cooking assistant is ready to help you create amazing dishes!</p>
+      <p style="margin-top: 1.5rem; color: var(--muted);">This AI will:</p>
+      <ul style="margin-top: 0.5rem; color: var(--text); line-height: 1.8;">
+        <li>🎯 Ask what you'd like to cook</li>
+        <li>📋 Check your kitchen inventory</li>
+        <li>🗣️ Guide you through each step with your voice</li>
+        <li>⭐ Reward you with XP for each dish</li>
+      </ul>
+      <p style="margin-top: 1.5rem; color: var(--muted); font-size: 0.9rem;">Choose your profile to begin →</p>
+    </div>
+  `;
+  
+  document.getElementById('nextBtn').textContent = 'Continue';
+  document.getElementById('backBtn').style.display = 'none';
+}
+
+function renderProfileSelect(container) {
+  const profilesHTML = profiles
+    .map(
+      (profile) =>
+        `<div class="profile-card" data-profile-id="${profile.id}">
+          <span class="profile-emoji">${profile.emoji}</span>
+          <strong>${profile.name}</strong>
+          <span class="profile-meta">${profile.age} years</span>
+        </div>`
+    )
+    .join('');
+  
+  container.innerHTML = `
+    <div class="phase-block">
+      <h3>Who's cooking today?</h3>
+      <div class="profile-grid">${profilesHTML}</div>
+    </div>
+  `;
+  
+  document.getElementById('nextBtn').textContent = 'Continue';
+  document.getElementById('nextBtn').disabled = !state.selectedProfile;
+  document.getElementById('backBtn').style.display = 'inline-block';
+  
+  // Bind profile selection
+  container.querySelectorAll('.profile-card').forEach((card) => {
+    card.addEventListener('click', (e) => {
+      const profileId = parseInt(e.currentTarget.dataset.profileId);
+      state.selectedProfile = profiles.find((p) => p.id === profileId);
+      
+      // Update UI
+      container.querySelectorAll('.profile-card').forEach((c) => c.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      document.getElementById('nextBtn').disabled = false;
+    });
+  });
+}
+
+function renderPreferences(container) {
+  if (!state.selectedProfile) return;
+  
+  const profile = state.selectedProfile;
+  
+  // Dietary preferences
+  const dietaryHTML = dietaryOptions
+    .map(
+      (option) =>
+        `<button class="preference-chip ${profile.preferences.includes(option.id) ? 'active' : ''}" data-preference="${option.id}">
+          ${option.icon} ${option.label}
+        </button>`
+    )
+    .join('');
+  
+  // Spice levels
+  const spiceHTML = spiceLevels
+    .map(
+      (level) =>
+        `<button class="preference-chip ${profile.spiceLevel === level.id ? 'active' : ''}" data-spice="${level.id}">
+          ${level.icon} ${level.label}
+        </button>`
+    )
+    .join('');
+  
+  // Meal types
+  const mealHTML = mealTypes
+    .map(
+      (meal) =>
+        `<button class="preference-chip ${profile.mealType === meal.id ? 'active' : ''}" data-meal="${meal.id}">
+          ${meal.icon} ${meal.label}
+        </button>`
+    )
+    .join('');
+  
+  container.innerHTML = `
+    <div class="phase-block">
+      <h3>${profile.emoji} ${profile.name}'s Preferences</h3>
+      
+      <div style="margin-top: 1.5rem;">
+        <h4 style="margin-bottom: 0.8rem; color: var(--accent-2);">Dietary Preferences</h4>
+        <div class="preference-row">${dietaryHTML}</div>
+      </div>
+      
+      <div style="margin-top: 1.5rem;">
+        <h4 style="margin-bottom: 0.8rem; color: var(--accent-2);">Spice Level</h4>
+        <div class="preference-row">${spiceHTML}</div>
+      </div>
+      
+      <div style="margin-top: 1.5rem;">
+        <h4 style="margin-bottom: 0.8rem; color: var(--accent-2);">Meal Type</h4>
+        <div class="preference-row">${mealHTML}</div>
+      </div>
+      
+      <p style="margin-top: 2rem; color: var(--muted); font-size: 0.9rem;">These help me suggest recipes you'll love! ✨</p>
+    </div>
+  `;
+  
+  document.getElementById('nextBtn').textContent = 'Start Cooking';
+  document.getElementById('backBtn').style.display = 'inline-block';
+  
+  // Bind preference selection
+  container.querySelectorAll('[data-preference]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const prefId = e.currentTarget.dataset.preference;
+      if (profile.preferences.includes(prefId)) {
+        profile.preferences = profile.preferences.filter(p => p !== prefId);
+      } else {
+        profile.preferences.push(prefId);
+      }
+      renderPreferences(container);
+    });
+  });
+  
+  container.querySelectorAll('[data-spice]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      profile.spiceLevel = e.currentTarget.dataset.spice;
+      renderPreferences(container);
+    });
+  });
+  
+  container.querySelectorAll('[data-meal]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      profile.mealType = e.currentTarget.dataset.meal;
+      renderPreferences(container);
+    });
+  });
+}
+
+function renderConversation(container) {
+  const conversationHTML = state.conversation
+    .map(
+      (msg) =>
+        `<div class="message message-${msg.sender}">
+          <p>${msg.text}</p>
+          <span class="message-time">${msg.time}</span>
+        </div>`
+    )
+    .join('');
+  
+  container.innerHTML = `
+    <div class="chat-container">
+      <div class="messages">${conversationHTML}</div>
+      <div class="input-area">
+        <button class="primary" id="micBtn" title="Click to talk or press and hold">🎤 Speak</button>
+        <p style="margin-top: 0.5rem; color: var(--muted); font-size: 0.85rem;">Click the microphone and speak naturally</p>
+      </div>
+    </div>
+  `;
+  
+  // Auto-scroll to latest message
+  const messagesDiv = container.querySelector('.messages');
+  if (messagesDiv) {
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+  
+  // Bind microphone
+  const micBtn = document.getElementById('micBtn');
+  if (micBtn) {
+    micBtn.addEventListener('click', () => {
+      listenForInput((transcript) => {
+        if (transcript) {
+          addMessage('user', transcript);
+          const aiResponse = generateAIResponse(transcript);
+          addMessage('ai', aiResponse);
+          
+          // Speak the response after a brief delay
+          setTimeout(() => {
+            speak(aiResponse, () => {
+              // Ready for next input
+            });
+          }, 500);
+        }
+      });
+    });
+  }
+  
+  document.getElementById('nextBtn').textContent = 'End Cooking';
+  document.getElementById('nextBtn').style.display = 'inline-block';
+  document.getElementById('backBtn').style.display = 'none';
+}
+
+function renderComplete(container) {
+  const profile = state.selectedProfile;
+  container.innerHTML = `
+    <div class="phase-block">
+      <h3>🎉 Cooking Complete!</h3>
+      <p style="margin-top: 1rem;">You earned <strong>${state.xp} XP</strong> today, ${profile.name}!</p>
+      <div class="stats-grid" style="margin-top: 2rem;">
+        <div class="stat-box">
+          <strong>${state.xp}</strong>
+          <span>Total XP</span>
+        </div>
+        <div class="stat-box">
+          <strong>${state.conversation.length}</strong>
+          <span>Messages</span>
+        </div>
+      </div>
+      <p style="margin-top: 2rem; color: var(--muted);">Great job! Want to make something else?</p>
+    </div>
+  `;
+  
+  document.getElementById('nextBtn').textContent = 'Cook Again';
+  document.getElementById('backBtn').style.display = 'none';
+}
+
+// ============================================
+// Message Management
+// ============================================
+
+function addMessage(sender, text) {
+  const now = new Date();
+  const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  
+  state.conversation.push({
+    sender,
+    text,
+    time,
+  });
+  
+  renderPhaseContent();
+}
+
+// ============================================
+// Event Binding
+// ============================================
 
 function bindEvents() {
-  document.addEventListener("click", (event) => {
-    const profileCard = event.target.closest("[data-profile]");
-    if (profileCard) {
-      state.selectedProfile = profileCard.dataset.profile;
-      renderPhase();
-      return;
-    }
-
-    const recipeCard = event.target.closest("[data-recipe]");
-    if (recipeCard) {
-      state.activeRecipe = recipeCard.dataset.recipe;
-      renderPhase();
-      return;
-    }
-
-    const helperBadge = event.target.closest("[data-helper]");
-    if (helperBadge) {
-      const helperId = helperBadge.dataset.helper;
-      state.activeHelpers = state.activeHelpers.includes(helperId)
-        ? state.activeHelpers.filter((entry) => entry !== helperId)
-        : [...state.activeHelpers, helperId];
-      renderPhase();
-      return;
-    }
-
-    const choice = event.target.closest("[data-question]");
-    if (choice) {
-      const key = choice.dataset.question;
-      const value = choice.dataset.value;
-      if (key === "hunger") {
-        state.hunger = value;
-      } else if (key === "time") {
-        state.time = value;
-      } else if (key === "helpers") {
-        state.activeHelpers = profiles.filter((profile) => value.includes(profile.name)).map((profile) => profile.id);
-      }
-      state.matchingStep = Math.min(state.matchingStep + 1, matchingQuestions.length - 1);
-      renderPhase();
-      return;
-    }
-
-    const inventoryAction = event.target.closest("[data-inventory-action]");
-    if (inventoryAction) {
-      state.inventoryChecked = true;
-      renderPhase();
-      return;
-    }
-  });
-
-  nextBtn.addEventListener("click", () => {
-    if (state.phase === 3 && state.matchingStep < matchingQuestions.length - 1) {
-      state.matchingStep += 1;
-      renderPhase();
-      return;
-    }
-
-    if (state.phase === 4 && state.cookingStep < cookingSteps.length - 1) {
-      state.cookingStep += 1;
-      renderPhase();
-      return;
-    }
-
-    state.phase = state.phase < 5 ? state.phase + 1 : 1;
-    if (state.phase === 2) {
-      state.completedSteps = Math.min(state.completedSteps + 1, 3);
-    }
-    if (state.phase === 4) {
+  const nextBtn = document.getElementById('nextBtn');
+  const backBtn = document.getElementById('backBtn');
+  
+  nextBtn?.addEventListener('click', () => {
+    if (state.phase === 'welcome') {
+      state.phase = 'profile-select';
+    } else if (state.phase === 'profile-select' && state.selectedProfile) {
+      state.phase = 'preferences';
+    } else if (state.phase === 'preferences' && state.selectedProfile) {
+      state.phase = 'listening';
+      state.conversation = [];
+      
+      // Initial greeting from AI (now considering preferences)
+      const profile = state.selectedProfile;
+      const prefStr = profile.preferences.length > 0 ? `I see you prefer ${profile.preferences.join(' and ')}. ` : '';
+      const greeting = profile.role === 'child'
+        ? `Hi ${profile.name}! ${prefStr}What would you like to make today? 🍳`
+        : `Hello ${profile.name}. ${prefStr}What can I help you cook today?`;
+      
+      addMessage('ai', greeting);
+      
+      // Speak the greeting
+      setTimeout(() => {
+        speak(greeting);
+      }, 500);
+    } else if (state.phase === 'listening') {
+      state.phase = 'complete';
+    } else if (state.phase === 'complete') {
+      state.phase = 'profile-select';
+      state.selectedProfile = null;
+      state.conversation = [];
+      state.xp = 0;
       state.cookingStep = 0;
-      state.matchingStep = 0;
     }
-    if (state.phase === 3) {
-      state.matchingStep = 0;
-    }
-    renderPhase();
+    
+    updateUI();
+    renderPhaseContent();
   });
-
-  backBtn.addEventListener("click", () => {
-    if (state.phase === 3 && state.matchingStep > 0) {
-      state.matchingStep -= 1;
-      renderPhase();
-      return;
+  
+  backBtn?.addEventListener('click', () => {
+    if (state.phase === 'profile-select') {
+      state.phase = 'welcome';
+      state.selectedProfile = null;
+    } else if (state.phase === 'preferences') {
+      state.phase = 'profile-select';
+    } else if (state.phase === 'listening') {
+      state.phase = 'preferences';
+      state.conversation = [];
     }
-
-    if (state.phase === 4 && state.cookingStep > 0) {
-      state.cookingStep -= 1;
-      renderPhase();
-      return;
-    }
-
-    if (state.phase > 1) {
-      state.phase -= 1;
-      if (state.phase !== 4) {
-        state.cookingStep = 0;
-      }
-      if (state.phase !== 3) {
-        state.matchingStep = 0;
-      }
-      renderPhase();
-    }
+    
+    updateUI();
+    renderPhaseContent();
   });
 }
+
+// ============================================
+// UI Update
+// ============================================
+
+function updateUI() {
+  const phaseKicker = document.getElementById('phaseKicker');
+  const phaseTitle = document.getElementById('phaseTitle');
+  const profileState = document.getElementById('profileState');
+  const phaseState = document.getElementById('phaseState');
+  const uiMode = document.getElementById('uiMode');
+  const heroStatus = document.getElementById('heroStatus');
+  
+  const phaseTitles = {
+    welcome: 'Welcome',
+    'profile-select': 'Choose Your Profile',
+    preferences: 'Set Your Preferences',
+    listening: 'Cooking Conversation',
+    complete: 'Complete!',
+  };
+  
+  if (phaseTitle) phaseTitle.textContent = phaseTitles[state.phase] || 'ChefFamily AI';
+  if (phaseKicker) phaseKicker.textContent = `Phase: ${state.phase}`;
+  if (profileState) {
+    profileState.textContent = state.selectedProfile ? state.selectedProfile.name : 'No profile';
+  }
+  if (phaseState) phaseState.textContent = phaseTitles[state.phase] || 'Ready';
+  if (uiMode && state.selectedProfile) {
+    uiMode.textContent = state.selectedProfile.role === 'child' ? 'Child-friendly' : 'Adult mode';
+  }
+  if (heroStatus) {
+    if (state.phase === 'preferences') {
+      heroStatus.textContent = `Customizing for ${state.selectedProfile?.name}...`;
+    } else if (state.phase === 'listening') {
+      heroStatus.textContent = `Talking with ${state.selectedProfile?.name}...`;
+    } else if (state.phase === 'complete') {
+      heroStatus.textContent = `${state.xp} XP earned!`;
+    } else {
+      heroStatus.textContent = 'Ready for a cooking adventure.';
+    }
+  }
+}
+
+// ============================================
+// Initialization
+// ============================================
 
 function init() {
+  renderPhaseContent();
   bindEvents();
-  renderPhase();
+  updateUI();
 }
 
-init();
+document.addEventListener('DOMContentLoaded', init);
